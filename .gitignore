@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# next.js / build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# test coverage
+coverage/
+
+# python caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# env files
+.env*
+
+# misc
+.DS_Store
+npm-debug.log*
