@@ -20,6 +20,15 @@ describe("decimate", () => {
     }
   });
 
+  it("goes down to about 10 faces, but never to an empty mesh", () => {
+    // The coarsest non-empty grid (2x2x2) leaves 12 faces of the sphere.
+    for (const target of [1, 10]) {
+      const n = faces(decimate(uvSphere(32, 64), target));
+      expect(n).toBeGreaterThan(0);
+      expect(n).toBeLessThanOrEqual(16);
+    }
+  });
+
   it("is deterministic", () => {
     const sphere = uvSphere(24, 48);
     const a = decimate(sphere, 300),
