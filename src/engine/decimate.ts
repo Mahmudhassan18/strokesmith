@@ -26,6 +26,9 @@ export function decimate(mesh: Mesh, targetFaces: number): Mesh {
     if (countFaces(mesh.indices, cluster(grid, mid).ids) <= target) lo = mid;
     else hi = mid - 1;
   }
+  // A tiny target can make every face collapse. Slightly over the target beats an empty
+  // drawing, so use the coarsest grid that still leaves some faces.
+  while (lo < MAX_GRID && countFaces(mesh.indices, cluster(grid, lo).ids) === 0) lo++;
   return build(mesh, cluster(grid, lo));
 }
 
