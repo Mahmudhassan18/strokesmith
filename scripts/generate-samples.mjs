@@ -28,7 +28,11 @@ function builder() {
 function normal([a, b, c]) {
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  const n = [
+    u[1] * w[2] - u[2] * w[1],
+    u[2] * w[0] - u[0] * w[2],
+    u[0] * w[1] - u[1] * w[0],
+  ];
   const len = Math.hypot(...n) || 1;
   return n.map((x) => x / len);
 }
@@ -62,13 +66,21 @@ function gear(teeth = 14, outer = 30, root = 25, bore = 8, thickness = 8) {
   const angles = [];
   const radii = [];
   for (let i = 0; i < teeth; i++) {
-    const a = (TAU * i) / teeth, step = TAU / teeth;
+    const a = (TAU * i) / teeth,
+      step = TAU / teeth;
     angles.push(a, a + step * 0.15, a + step * 0.4, a + step * 0.55);
     radii.push(root, outer, outer, root);
   }
-  const n = angles.length, h = thickness / 2;
-  const ring = (r, z) => angles.map((a, i) => b.vertex((r ?? radii[i]) * Math.cos(a), (r ?? radii[i]) * Math.sin(a), z));
-  const pTop = ring(null, h), pBot = ring(null, -h), qTop = ring(bore, h), qBot = ring(bore, -h);
+  const n = angles.length,
+    h = thickness / 2;
+  const ring = (r, z) =>
+    angles.map((a, i) =>
+      b.vertex((r ?? radii[i]) * Math.cos(a), (r ?? radii[i]) * Math.sin(a), z),
+    );
+  const pTop = ring(null, h),
+    pBot = ring(null, -h),
+    qTop = ring(bore, h),
+    qBot = ring(bore, -h);
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
     b.quad(qTop[i], pTop[i], pTop[j], qTop[j]); // top cap
@@ -86,7 +98,8 @@ function torus(major = 30, minor = 11, around = 64, tube = 28) {
   for (let u = 0; u < around; u++) {
     const ring = [];
     for (let v = 0; v < tube; v++) {
-      const a = (TAU * u) / around, c = (TAU * v) / tube;
+      const a = (TAU * u) / around,
+        c = (TAU * v) / tube;
       const r = major + minor * Math.cos(c);
       ring.push(b.vertex(r * Math.cos(a), r * Math.sin(a), minor * Math.sin(c)));
     }
@@ -94,7 +107,8 @@ function torus(major = 30, minor = 11, around = 64, tube = 28) {
   }
   for (let u = 0; u < around; u++)
     for (let v = 0; v < tube; v++) {
-      const u1 = (u + 1) % around, v1 = (v + 1) % tube;
+      const u1 = (u + 1) % around,
+        v1 = (v + 1) % tube;
       b.quad(idx[u][v], idx[u1][v], idx[u1][v1], idx[u][v1]);
     }
   return b.triangles();
@@ -102,19 +116,27 @@ function torus(major = 30, minor = 11, around = 64, tube = 28) {
 
 /** Solid vase from a revolved profile: shows off contour slices. */
 function vase(around = 56, rows = 40, height = 80) {
-  const profile = (t) => 14 + 9 * Math.sin(Math.PI * t * 1.35) - 6 * t + 3 * Math.cos(TAU * t * 2);
+  const profile = (t) =>
+    14 + 9 * Math.sin(Math.PI * t * 1.35) - 6 * t + 3 * Math.cos(TAU * t * 2);
   const b = builder();
   const grid = [];
   for (let k = 0; k <= rows; k++) {
-    const t = k / rows, r = profile(t), z = t * height;
-    grid.push(Array.from({ length: around }, (_, i) => b.vertex(r * Math.cos((TAU * i) / around), r * Math.sin((TAU * i) / around), z)));
+    const t = k / rows,
+      r = profile(t),
+      z = t * height;
+    grid.push(
+      Array.from({ length: around }, (_, i) =>
+        b.vertex(r * Math.cos((TAU * i) / around), r * Math.sin((TAU * i) / around), z),
+      ),
+    );
   }
   for (let k = 0; k < rows; k++)
     for (let i = 0; i < around; i++) {
       const j = (i + 1) % around;
       b.quad(grid[k][i], grid[k][j], grid[k + 1][j], grid[k + 1][i]);
     }
-  const bottom = b.vertex(0, 0, 0), top = b.vertex(0, 0, height);
+  const bottom = b.vertex(0, 0, 0),
+    top = b.vertex(0, 0, height);
   for (let i = 0; i < around; i++) {
     const j = (i + 1) % around;
     b.tri(bottom, grid[0][j], grid[0][i]);
