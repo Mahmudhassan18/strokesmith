@@ -1,12 +1,31 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { render } from "@/engine";
+import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
 import { FileLoader } from "./FileLoader";
+import { PaperCanvas } from "./PaperCanvas";
 import { Section } from "./controls";
 import { useMeshLoader } from "./useMeshLoader";
 
 /** The whole app: controls on the left, the paper preview on the right. */
 export function Studio() {
   const { model, error, loading, loadFile, loadSample } = useMeshLoader();
+  const [settings] = useState<Settings>(DEFAULT_SETTINGS);
+
+  // The one call that produces lines. The preview draws these; the export will too.
+  const segments = useMemo(
+    () =>
+      model
+        ? render(model.mesh, {
+            targetFaces: settings.targetFaces,
+            rotation: settings.rotation,
+            mode: modeSettings(settings),
+            paper: settings.paper,
+          })
+        : [],
+    [model, settings],
+  );
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
@@ -28,11 +47,16 @@ export function Studio() {
         </Section>
       </aside>
       <main className="relative flex min-h-0 flex-1 items-center justify-center bg-neutral-100">
-        <p className="text-sm text-neutral-500">
-          {model
-            ? `${model.name}: ${model.faceCount.toLocaleString()} faces`
-            : "Load an STL file to begin."}
-        </p>
+        {model ? (
+          <PaperCanvas
+            segments={segments}
+            paper={settings.paper}
+            strokeColor={settings.strokeColor}
+            strokeWidth={settings.strokeWidth}
+          />
+        ) : (
+          <p className="text-sm text-neutral-500">Load an STL file to begin.</p>
+        )}
       </main>
     </div>
   );
