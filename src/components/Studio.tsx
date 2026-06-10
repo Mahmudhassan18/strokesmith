@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { render } from "@/engine";
 import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
+import { DropZone } from "./DropZone";
 import { FileLoader } from "./FileLoader";
 import { PaperCanvas } from "./PaperCanvas";
 import { Section } from "./controls";
@@ -46,18 +47,20 @@ export function Studio() {
           )}
         </Section>
       </aside>
-      <main className="relative flex min-h-0 flex-1 items-center justify-center bg-neutral-100">
-        {model ? (
-          <PaperCanvas
-            segments={segments}
-            paper={settings.paper}
-            strokeColor={settings.strokeColor}
-            strokeWidth={settings.strokeWidth}
-          />
-        ) : (
-          <p className="text-sm text-neutral-500">Load an STL file to begin.</p>
-        )}
-      </main>
+      <DropZone onFile={loadFile}>
+        <main className="relative flex min-h-0 flex-1 min-w-0 items-center justify-center bg-neutral-100">
+          {model ? (
+            <PaperCanvas
+              segments={segments}
+              paper={settings.paper}
+              strokeColor={settings.strokeColor}
+              strokeWidth={settings.strokeWidth}
+            />
+          ) : (
+            <p className="text-sm text-neutral-500">Load an STL file to begin.</p>
+          )}
+        </main>
+      </DropZone>
     </div>
   );
 }
