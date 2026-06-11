@@ -4,11 +4,12 @@ import { useMemo, useState } from "react";
 import { render } from "@/engine";
 import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
 import { DropZone } from "./DropZone";
+import { facesToPosition, positionToFaces, SLIDER_STEPS } from "./faceScale";
 import { FileLoader } from "./FileLoader";
 import { ModeControls } from "./ModeControls";
 import { PaperCanvas } from "./PaperCanvas";
 import { RotationControls } from "./RotationControls";
-import { Section } from "./controls";
+import { Section, Slider } from "./controls";
 import { useMeshLoader } from "./useMeshLoader";
 
 /** The whole app: controls on the left, the paper preview on the right. */
@@ -16,6 +17,8 @@ export function Studio() {
   const { model, error, loading, loadFile, loadSample } = useMeshLoader();
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const update = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
+  // The target can be above the model's face count (then nothing is decimated).
+  const shownFaces = model ? Math.min(settings.targetFaces, model.faceCount) : 0;
 
   // The one call that produces lines. The preview draws these; the export will too.
   const segments = useMemo(
@@ -47,6 +50,18 @@ export function Studio() {
             >
               {error}
             </p>
+          )}
+          {model && (
+            <Slider
+              label="Target faces"
+              min={0}
+              max={SLIDER_STEPS}
+              value={facesToPosition(settings.targetFaces, model.faceCount)}
+              display={shownFaces.toLocaleString()}
+              onChange={(p) =>
+                update({ targetFaces: positionToFaces(p, model.faceCount) })
+              }
+            />
           )}
         </Section>
         <Section title="Mode">
