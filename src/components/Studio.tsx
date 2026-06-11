@@ -10,6 +10,7 @@ import { ModeControls } from "./ModeControls";
 import { PaperCanvas } from "./PaperCanvas";
 import { RotationControls } from "./RotationControls";
 import { Section, Slider } from "./controls";
+import { useDebouncedValue } from "./useDebouncedValue";
 import { useMeshLoader } from "./useMeshLoader";
 
 /** The whole app: controls on the left, the paper preview on the right. */
@@ -20,18 +21,23 @@ export function Studio() {
   // The target can be above the model's face count (then nothing is decimated).
   const shownFaces = model ? Math.min(settings.targetFaces, model.faceCount) : 0;
 
+  // Sliders update `settings` on every tick; rendering waits until they pause briefly.
+  // The engine is fast (a 200k-face mesh renders in well under 100 ms), so this is
+  // enough to keep dragging smooth without moving work to a Web Worker.
+  const renderSettings = useDebouncedValue(settings, 60);
+
   // The one call that produces lines. The preview draws these; the export will too.
   const segments = useMemo(
     () =>
       model
         ? render(model.mesh, {
-            targetFaces: settings.targetFaces,
-            rotation: settings.rotation,
-            mode: modeSettings(settings),
-            paper: settings.paper,
+            targetFaces: renderSettings.targetFaces,
+            rotation: renderSettings.rotation,
+            mode: modeSettings(renderSettings),
+            paper: renderSettings.paper,
           })
         : [],
-    [model, settings],
+    [model, renderSettings],
   );
 
   return (
@@ -84,7 +90,7 @@ export function Studio() {
           {model ? (
             <PaperCanvas
               segments={segments}
-              paper={settings.paper}
+              paper={renderSettings.paper}
               strokeColor={settings.strokeColor}
               strokeWidth={settings.strokeWidth}
             />
