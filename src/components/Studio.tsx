@@ -7,6 +7,7 @@ import { DropZone } from "./DropZone";
 import { FileLoader } from "./FileLoader";
 import { ModeControls } from "./ModeControls";
 import { PaperCanvas } from "./PaperCanvas";
+import { RotationControls } from "./RotationControls";
 import { Section } from "./controls";
 import { useMeshLoader } from "./useMeshLoader";
 
@@ -54,6 +55,12 @@ export function Studio() {
             params={settings.params}
             onMode={(mode) => update({ mode })}
             onParams={(params) => update({ params })}
+          />
+        </Section>
+        <Section title="Rotation">
+          <RotationControls
+            rotation={settings.rotation}
+            onChange={(rotation) => update({ rotation })}
           />
         </Section>
       </aside>
