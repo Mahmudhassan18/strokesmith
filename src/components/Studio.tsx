@@ -5,6 +5,7 @@ import { render } from "@/engine";
 import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
 import { DropZone } from "./DropZone";
 import { FileLoader } from "./FileLoader";
+import { ModeControls } from "./ModeControls";
 import { PaperCanvas } from "./PaperCanvas";
 import { Section } from "./controls";
 import { useMeshLoader } from "./useMeshLoader";
@@ -12,7 +13,8 @@ import { useMeshLoader } from "./useMeshLoader";
 /** The whole app: controls on the left, the paper preview on the right. */
 export function Studio() {
   const { model, error, loading, loadFile, loadSample } = useMeshLoader();
-  const [settings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const update = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
 
   // The one call that produces lines. The preview draws these; the export will too.
   const segments = useMemo(
@@ -45,6 +47,14 @@ export function Studio() {
               {error}
             </p>
           )}
+        </Section>
+        <Section title="Mode">
+          <ModeControls
+            mode={settings.mode}
+            params={settings.params}
+            onMode={(mode) => update({ mode })}
+            onParams={(params) => update({ params })}
+          />
         </Section>
       </aside>
       <DropZone onFile={loadFile}>
