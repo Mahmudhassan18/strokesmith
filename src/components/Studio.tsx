@@ -7,6 +7,7 @@ import { DropZone } from "./DropZone";
 import { facesToPosition, positionToFaces, SLIDER_STEPS } from "./faceScale";
 import { FileLoader } from "./FileLoader";
 import { ModeControls } from "./ModeControls";
+import { OutputControls } from "./OutputControls";
 import { PaperCanvas } from "./PaperCanvas";
 import { RotationControls } from "./RotationControls";
 import { Section, Slider } from "./controls";
@@ -82,6 +83,16 @@ export function Studio() {
           <RotationControls
             rotation={settings.rotation}
             onChange={(rotation) => update({ rotation })}
+          />
+        </Section>
+        <Section title="Output">
+          <OutputControls
+            paper={settings.paper}
+            strokeColor={settings.strokeColor}
+            strokeWidth={settings.strokeWidth}
+            onPaper={(paper) => update({ paper })}
+            onStrokeColor={(strokeColor) => update({ strokeColor })}
+            onStrokeWidth={(strokeWidth) => update({ strokeWidth })}
           />
         </Section>
       </aside>
