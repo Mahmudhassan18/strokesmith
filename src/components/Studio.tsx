@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { render } from "@/engine";
+import { buildSvg, render } from "@/engine";
 import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
+import { downloadText } from "./download";
 import { DropZone } from "./DropZone";
 import { facesToPosition, positionToFaces, SLIDER_STEPS } from "./faceScale";
 import { FileLoader } from "./FileLoader";
@@ -40,6 +41,18 @@ export function Studio() {
         : [],
     [model, renderSettings],
   );
+
+  // Export exactly what the preview is showing: same segments, same paper.
+  const exportSvg = () => {
+    if (!model) return;
+    const svg = buildSvg(segments, {
+      paper: renderSettings.paper,
+      strokeColor: settings.strokeColor,
+      strokeWidth: settings.strokeWidth,
+      title: model.name,
+    });
+    downloadText(svg, `${model.name}_${renderSettings.mode}.svg`, "image/svg+xml");
+  };
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
@@ -95,6 +108,14 @@ export function Studio() {
             onStrokeWidth={(strokeWidth) => update({ strokeWidth })}
           />
         </Section>
+        <button
+          type="button"
+          disabled={!model || segments.length === 0}
+          onClick={exportSvg}
+          className="rounded-lg bg-neutral-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Download SVG
+        </button>
       </aside>
       <DropZone onFile={loadFile}>
         <main className="relative flex min-h-0 flex-1 min-w-0 items-center justify-center bg-neutral-100">
