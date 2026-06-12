@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { buildSvg, render } from "@/engine";
-import { DEFAULT_SETTINGS, modeSettings, type Settings } from "./defaults";
+import { buildSvg } from "@/engine";
+import { DEFAULT_SETTINGS, type Settings } from "./defaults";
 import { downloadText } from "./download";
 import { DropZone } from "./DropZone";
 import { facesToPosition, positionToFaces, SLIDER_STEPS } from "./faceScale";
@@ -11,9 +11,12 @@ import { ModeControls } from "./ModeControls";
 import { OutputControls } from "./OutputControls";
 import { PaperCanvas } from "./PaperCanvas";
 import { RotationControls } from "./RotationControls";
+import { runRender, type RenderOutput } from "./runRender";
 import { Section, Slider } from "./controls";
 import { useDebouncedValue } from "./useDebouncedValue";
 import { useMeshLoader } from "./useMeshLoader";
+
+const EMPTY: RenderOutput = { segments: [], faces: 0, ms: 0 };
 
 /** The whole app: controls on the left, the paper preview on the right. */
 export function Studio() {
@@ -29,16 +32,8 @@ export function Studio() {
   const renderSettings = useDebouncedValue(settings, 60);
 
   // The one call that produces lines. The preview draws these; the export will too.
-  const segments = useMemo(
-    () =>
-      model
-        ? render(model.mesh, {
-            targetFaces: renderSettings.targetFaces,
-            rotation: renderSettings.rotation,
-            mode: modeSettings(renderSettings),
-            paper: renderSettings.paper,
-          })
-        : [],
+  const { segments, faces, ms } = useMemo(
+    () => (model ? runRender(model.mesh, renderSettings) : EMPTY),
     [model, renderSettings],
   );
 
@@ -126,7 +121,19 @@ export function Studio() {
               strokeColor={settings.strokeColor}
               strokeWidth={settings.strokeWidth}
             />
-          ) : (
+          ) : null}
+          {model && segments.length === 0 && (
+            <p className="absolute top-4 rounded-md bg-white px-3 py-2 text-sm text-neutral-600 shadow">
+              Nothing to draw with these settings. Try another mode, angle or more faces.
+            </p>
+          )}
+          {model && (
+            <p className="absolute bottom-3 left-4 font-mono text-xs text-neutral-500 tabular-nums">
+              {model.name} · {faces.toLocaleString()} faces ·{" "}
+              {segments.length.toLocaleString()} lines · {ms.toFixed(1)} ms
+            </p>
+          )}
+          {!model && (
             <p className="text-sm text-neutral-500">Load an STL file to begin.</p>
           )}
         </main>
