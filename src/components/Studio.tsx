@@ -103,14 +103,18 @@ export function Studio() {
             onStrokeWidth={(strokeWidth) => update({ strokeWidth })}
           />
         </Section>
-        <button
-          type="button"
-          disabled={!model || segments.length === 0}
-          onClick={exportSvg}
-          className="rounded-lg bg-neutral-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Download SVG
-        </button>
+        {/* Pinned to the bottom of the sidebar so it's reachable without scrolling.
+            -bottom-5 / -mx-5 cancel the sidebar's padding so the bar sits flush. */}
+        <div className="sticky -bottom-5 -mx-5 mt-auto border-t border-neutral-200 bg-white px-5 py-4">
+          <button
+            type="button"
+            disabled={!model || segments.length === 0}
+            onClick={exportSvg}
+            className="w-full rounded-lg bg-neutral-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Download SVG
+          </button>
+        </div>
       </aside>
       <DropZone onFile={loadFile}>
         <main className="relative flex min-h-0 flex-1 min-w-0 items-center justify-center bg-neutral-100">
