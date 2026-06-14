@@ -142,3 +142,31 @@ describe("all modes", () => {
     }
   });
 });
+
+describe("open and non-manifold meshes", () => {
+  // A single square facing the camera in the default front view (model -Y faces it).
+  const square = {
+    positions: new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]),
+    indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
+  };
+
+  it("outlines the open border of a front-facing sheet", () => {
+    expect(render(square, settings({ kind: "outline" }, FRONT))).toHaveLength(4);
+  });
+
+  it("always draws non-manifold edges in blueprint", () => {
+    // Three front-facing triangles share the edge 0-1 (a "fin" mesh).
+    const fins = {
+      positions: new Float32Array([
+        0, 0, 0, 0, 0, 1, -1, -0.1, 0.5, 1, -0.1, 0.5, 0.5, -1, 0.5,
+      ]),
+      indices: new Uint32Array([0, 1, 2, 1, 0, 3, 0, 1, 4]),
+    };
+    const segs = render(
+      fins,
+      settings({ kind: "blueprint", angleThreshold: 179 }, FRONT),
+    );
+    const vertical = segs.filter((s) => r2(s[0]) === r2(s[2]));
+    expect(vertical.length).toBeGreaterThanOrEqual(1);
+  });
+});

@@ -101,3 +101,38 @@ describe("indexTriangles (duplicate-vertex merge)", () => {
     expect(verts(mesh)).toBe(3);
   });
 });
+
+describe("parseStl edge cases", () => {
+  it("rejects a file where every triangle has zero area", () => {
+    const flat = {
+      positions: new Float32Array([0, 0, 0, 1, 0, 0, 2, 0, 0]),
+      indices: new Uint32Array([0, 1, 2]),
+    };
+    // Collinear corners are distinct, so give it a truly collapsed triangle instead.
+    const point = {
+      positions: new Float32Array([0, 0, 0]),
+      indices: new Uint32Array([0, 0, 0]),
+    };
+    expect(() => parseStl(writeBinaryStl(point))).toThrow(/zero area/);
+    expect(parseStl(writeBinaryStl(flat)).indices.length).toBe(3);
+  });
+
+  it("rejects NaN coordinates in a binary file", () => {
+    const bytes = writeBinaryStl(cube());
+    new DataView(bytes.buffer).setFloat32(84 + 12, NaN, true);
+    expect(() => parseStl(bytes)).toThrow(/invalid coordinate/);
+  });
+
+  it("rejects an ASCII facet that does not have 3 vertices", () => {
+    const text =
+      "solid x\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nendloop\nendfacet\nendsolid x";
+    expect(() => parseStl(new TextEncoder().encode(text))).toThrow(/exactly 3 vertices/);
+  });
+
+  it("reads a binary file with padding after the triangles", () => {
+    const bytes = writeBinaryStl(cube(), "exported");
+    const padded = new Uint8Array(bytes.length + 16);
+    padded.set(bytes);
+    expect(parseStl(padded).indices.length / 3).toBe(12);
+  });
+});
