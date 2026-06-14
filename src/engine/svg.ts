@@ -2,6 +2,7 @@
  * Plotter-ready SVG: one group, open paths only, no fills, round caps, and the document
  * sized in real millimetres so 1 user unit = 1 mm on paper.
  */
+import { isDrawable } from "./segment";
 import { PAPER_SIZES, type PaperSize, type Segment } from "./types";
 
 export interface SvgOptions {
@@ -11,9 +12,6 @@ export interface SvgOptions {
   strokeWidth?: number;
   title?: string;
 }
-
-/** Segments shorter than this (mm) are pen dots a plotter can't draw meaningfully. */
-const MIN_LENGTH = 0.01;
 
 function escapeXml(text: string): string {
   return text.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -31,8 +29,10 @@ export function buildSvg(segments: Segment[], options: SvgOptions = {}): string 
   const title = escapeXml(options.title ?? "strokesmith");
 
   const paths: string[] = [];
-  for (const [x1, y1, x2, y2] of segments) {
-    if (Math.abs(x2 - x1) < MIN_LENGTH && Math.abs(y2 - y1) < MIN_LENGTH) continue;
+  for (const segment of segments) {
+    // render() already drops these; kept so buildSvg is safe on any input.
+    if (!isDrawable(segment)) continue;
+    const [x1, y1, x2, y2] = segment;
     paths.push(`    <path d="M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}"/>`);
   }
 

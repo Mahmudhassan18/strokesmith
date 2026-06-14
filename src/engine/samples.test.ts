@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildEdges } from "./mesh";
 import { render } from "./render";
+import { buildSvg } from "./svg";
 import { parseStl } from "./stl";
 import { settings } from "./testing/helpers";
 import type { Mesh } from "./types";
@@ -43,5 +44,18 @@ describe.each(["gear.stl", "torus.stl", "vase.stl"])("sample %s", (name) => {
       expect(render(mesh, settings(mode, { x: 25, y: 30, z: 0 })).length).toBeGreaterThan(
         10,
       );
+  });
+
+  it("exports exactly the segments it previews (no dots the SVG would drop)", () => {
+    for (const mode of [
+      { kind: "wireframe" },
+      { kind: "outline" },
+      { kind: "blueprint", angleThreshold: 30 },
+      { kind: "slices", count: 30 },
+      { kind: "hatch", angle: 45, spacing: 1.2 },
+    ] as const) {
+      const segs = render(mesh, settings(mode, { x: 25, y: 30, z: 0 }));
+      expect(buildSvg(segs).match(/<path /g)?.length ?? 0).toBe(segs.length);
+    }
   });
 });

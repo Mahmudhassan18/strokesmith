@@ -13,6 +13,7 @@ import { blueprint } from "./modes/blueprint";
 import { hatch } from "./modes/hatch";
 import { outline } from "./modes/outline";
 import { slices } from "./modes/slices";
+import { isDrawable } from "./segment";
 import { wireframe } from "./modes/wireframe";
 import {
   normalizePositions,
@@ -61,6 +62,10 @@ export function prepareMesh(mesh: Mesh, targetFaces: number): PreparedMesh {
 }
 
 export function render(mesh: Mesh, settings: RenderSettings): Segment[] {
+  return drawMode(mesh, settings).filter(isDrawable);
+}
+
+function drawMode(mesh: Mesh, settings: RenderSettings): Segment[] {
   const prepared = prepareMesh(mesh, settings.targetFaces);
   if (prepared.faceCount === 0) return [];
 
