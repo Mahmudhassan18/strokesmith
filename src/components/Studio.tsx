@@ -51,7 +51,7 @@ export function Studio() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
-      <aside className="flex w-full shrink-0 flex-col gap-5 overflow-y-auto border-b border-neutral-200 bg-white p-5 md:w-80 md:border-r md:border-b-0">
+      <aside className="flex max-h-[50dvh] w-full shrink-0 flex-col gap-5 overflow-y-auto md:max-h-none border-b border-neutral-200 bg-white p-5 md:w-80 md:border-r md:border-b-0">
         <header>
           <h1 className="text-lg font-semibold tracking-tight">Strokesmith</h1>
           <p className="text-sm text-neutral-500">STL → plotter-ready SVG</p>
