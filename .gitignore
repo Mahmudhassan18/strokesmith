@@ -23,3 +23,8 @@ __pycache__/
 # misc
 .DS_Store
 npm-debug.log*
+
+# AI agent instruction files
+AGENTS.md
+CLAUDE.md
+.claude/
